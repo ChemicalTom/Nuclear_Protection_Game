@@ -43,7 +43,7 @@ namespace NuclearProtection.Phone
 
         private void OnDestroy()
         {
-            Voice.Disconnect();
+            Voice?.Disconnect(); // vide si la scène a été ouverte sans réseau
             if (Instance == this) Instance = null;
         }
 

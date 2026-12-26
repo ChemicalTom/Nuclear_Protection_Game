@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NuclearProtection.Config;
 using NuclearProtection.Core;
 using NuclearProtection.Network;
@@ -8,7 +9,7 @@ using UnityEngine;
 namespace NuclearProtection.Player
 {
     /// <summary>
-    /// Personnage visible (soldat en formes simples, sans collision) qui remplace la capsule.
+    /// Personnage visible (modèle Soldier, sans collision) qui remplace la capsule.
     /// Uniforme aux couleurs de l'équipe, bras et jambes qui se balancent selon la vitesse.
     /// Pour soi-même : seulement l'ombre (vue à la première personne).
     /// </summary>
@@ -18,6 +19,7 @@ namespace NuclearProtection.Player
         private ulong _ownerId;
         private bool _isOwner, _teamApplied;
         private Material _uniform, _trousers, _patch;
+        private readonly List<Material> _owned = new();
         private Transform _leftArm, _rightArm, _leftLeg, _rightLeg;
         private TextMesh _nameTag;
         private Vector3 _lastPos;
@@ -26,51 +28,35 @@ namespace NuclearProtection.Player
         /// <summary>Construit le personnage sous le joueur et cache la capsule.</summary>
         public static void Attach(GameObject player, Renderer capsule, ulong ownerId, bool isOwner, AvatarSettings s)
         {
+            MaterialKit.Init(ConnectionManager.Instance.Config);
             var avatar = player.AddComponent<PlayerAvatar>();
             avatar._s = s;
             avatar._ownerId = ownerId;
             avatar._isOwner = isOwner;
-            avatar.Build(capsule.sharedMaterial);
+            avatar.Build();
             capsule.enabled = false;
         }
 
-        private void Build(Material baseMat)
+        private void Build()
         {
             var root = new GameObject("Personnage").transform;
             root.SetParent(transform, false);
 
-            _uniform = Tint(baseMat, _s.unknownUniform);
-            _trousers = Tint(baseMat, _s.unknownUniform * _s.trousersDarkening);
-            _patch = Tint(baseMat, _s.unknownUniform);
-            var skin = Tint(baseMat, _s.skin);
-            var helmet = Tint(baseMat, _s.helmet);
-            var boots = Tint(baseMat, _s.boots);
-            var belt = Tint(baseMat, _s.belt);
+            // Le modèle regarde vers -Z (comme les postes) : demi-tour pour regarder devant le joueur.
+            var model = ModelKit.Spawn("Soldier", root, Vector3.zero, 180f);
+            _uniform = Own(model, Mat.Uniform, _s.unknownUniform);
+            _trousers = Own(model, Mat.Trousers, _s.unknownUniform * _s.trousersDarkening);
+            _patch = Own(model, Mat.Patch, _s.unknownUniform);
+            Own(model, Mat.Skin, _s.skin);
+            Own(model, Mat.Helmet, _s.helmet);
+            Own(model, Mat.Boots, _s.boots);
+            Own(model, Mat.Belt, _s.belt);
 
-            // Tronc (le pivot du joueur est au niveau des pieds).
-            Shapes.Box(root, "Torse", new Vector3(0, 1.22f, 0), new Vector3(0.46f, 0.56f, 0.26f), _uniform);
-            Shapes.Box(root, "Ceinture", new Vector3(0, 0.95f, 0), new Vector3(0.48f, 0.08f, 0.28f), belt);
-            Shapes.Box(root, "Ecusson", new Vector3(0.12f, 1.36f, 0.135f), new Vector3(0.1f, 0.08f, 0.01f), _patch);
-            Shapes.Box(root, "Cou", new Vector3(0, 1.53f, 0), new Vector3(0.12f, 0.08f, 0.12f), skin);
-
-            // Tête, yeux et casque.
-            Shapes.Box(root, "Tete", new Vector3(0, 1.67f, 0), new Vector3(0.22f, 0.24f, 0.24f), skin);
-            Shapes.Box(root, "OeilG", new Vector3(-0.05f, 1.69f, 0.121f), new Vector3(0.035f, 0.025f, 0.01f), boots);
-            Shapes.Box(root, "OeilD", new Vector3(0.05f, 1.69f, 0.121f), new Vector3(0.035f, 0.025f, 0.01f), boots);
-            Shapes.Sphere(root, "Casque", new Vector3(0, 1.78f, -0.01f), 0.3f, helmet).transform.localScale = new Vector3(0.3f, 0.2f, 0.32f);
-            Shapes.Cylinder(root, "Bord", new Vector3(0, 1.76f, -0.01f), 0.33f, 0.025f, helmet);
-
-            // Membres : un pivot à l'épaule / à la hanche pour le balancement.
-            _leftArm = Limb(root, "BrasG", new Vector3(-0.3f, 1.47f, 0), new Vector3(0.12f, 0.56f, 0.14f), _uniform);
-            _rightArm = Limb(root, "BrasD", new Vector3(0.3f, 1.47f, 0), new Vector3(0.12f, 0.56f, 0.14f), _uniform);
-            Shapes.Box(_leftArm, "Brassard", new Vector3(0, -0.12f, 0), new Vector3(0.13f, 0.07f, 0.15f), _patch);
-            Shapes.Box(_leftArm, "MainG", new Vector3(0, -0.61f, 0), new Vector3(0.1f, 0.1f, 0.11f), skin);
-            Shapes.Box(_rightArm, "MainD", new Vector3(0, -0.61f, 0), new Vector3(0.1f, 0.1f, 0.11f), skin);
-
-            _leftLeg = Limb(root, "JambeG", new Vector3(-0.12f, 0.92f, 0), new Vector3(0.17f, 0.82f, 0.19f), _trousers);
-            _rightLeg = Limb(root, "JambeD", new Vector3(0.12f, 0.92f, 0), new Vector3(0.17f, 0.82f, 0.19f), _trousers);
-            Shapes.Box(_leftLeg, "BotteG", new Vector3(0, -0.85f, 0.04f), new Vector3(0.19f, 0.14f, 0.29f), boots);
-            Shapes.Box(_rightLeg, "BotteD", new Vector3(0, -0.85f, 0.04f), new Vector3(0.19f, 0.14f, 0.29f), boots);
+            // Membres articulés à l'épaule et à la hanche.
+            _leftArm = ModelKit.Part(model, "LeftArm");
+            _rightArm = ModelKit.Part(model, "RightArm");
+            _leftLeg = ModelKit.Part(model, "LeftLeg");
+            _rightLeg = ModelKit.Part(model, "RightLeg");
 
             // Soi-même : on ne voit que son ombre.
             if (_isOwner)
@@ -87,28 +73,35 @@ namespace NuclearProtection.Player
             _lastPos = transform.position;
         }
 
-        // Membre suspendu à son pivot (épaule ou hanche).
-        private static Transform Limb(Transform root, string name, Vector3 pivot, Vector3 size, Material mat)
+        // Donne à ce personnage sa propre copie d'une matière, partagée par toutes ses pièces.
+        private Material Own(Transform model, Mat kind, Color color)
         {
-            var p = new GameObject(name).transform;
-            p.SetParent(root, false);
-            p.localPosition = pivot;
-            Shapes.Box(p, name + "_Forme", new Vector3(0, -size.y / 2f, 0), size, mat);
-            return p;
-        }
-
-        private static Material Tint(Material baseMat, Color c)
-        {
-            var m = new Material(baseMat);
-            SetColor(m, c);
-            return m;
+            Material own = null;
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (MaterialKit.Parse(mats[i].name) != kind) continue;
+                    if (own == null) _owned.Add(own = new Material(mats[i]));
+                    mats[i] = own;
+                }
+                r.sharedMaterials = mats;
+            }
+            SetColor(own, color);
+            return own;
         }
 
         private static void SetColor(Material m, Color c)
         {
+            if (m == null) return;
             c.a = 1f;
             m.color = c;
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var m in _owned) Destroy(m);
         }
 
         private void Update()
@@ -150,6 +143,7 @@ namespace NuclearProtection.Player
             _swing = Mathf.MoveTowards(_swing, target, dt * 4f); // retour en douceur à l'arrêt
             float a = Mathf.Sin(_phase) * _s.swingAngle * _swing;
 
+            if (_leftLeg == null || _rightLeg == null || _leftArm == null || _rightArm == null) return;
             _leftLeg.localRotation = Quaternion.Euler(a, 0, 0);
             _rightLeg.localRotation = Quaternion.Euler(-a, 0, 0);
             _leftArm.localRotation = Quaternion.Euler(-a * 0.8f, 0, 0);

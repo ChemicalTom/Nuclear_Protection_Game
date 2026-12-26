@@ -112,3 +112,9 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Python
+__pycache__/
+
+# Sources Blender : regenerees par art-source/scripts, et elles contiennent des chemins locaux
+/art-source/blender/

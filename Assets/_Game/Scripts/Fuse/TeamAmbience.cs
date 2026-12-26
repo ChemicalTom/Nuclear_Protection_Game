@@ -2,6 +2,7 @@ using NuclearProtection.Config;
 using NuclearProtection.Core;
 using NuclearProtection.Phone;
 using NuclearProtection.Rooms;
+using NuclearProtection.Rooms.Visuals;
 using UnityEngine;
 
 namespace NuclearProtection.Fuse
@@ -9,7 +10,7 @@ namespace NuclearProtection.Fuse
     /// <summary>
     /// Ambiance de l'espace d'une équipe (local, sur chaque machine) : lumière normale et bourdonnement,
     /// remplacés pendant une panne par la lumière rouge d'urgence et l'alarme (entendue seulement sur place).
-    /// Éteint aussi les postes de l'équipe, sauf le boîtier à fusible.
+    /// Éteint aussi les néons et les postes de l'équipe, sauf le boîtier à fusible.
     /// </summary>
     public class TeamAmbience : MonoBehaviour
     {
@@ -78,6 +79,9 @@ namespace NuclearProtection.Fuse
             _emergency.intensity = S.emergencyLightIntensity;
             Play(_hum, dark ? null : S.humSound);
             Play(_alarm, dark ? S.alarmSound : null);
+
+            PoweredLight.SetDark(_team, dark);
+            RoomReflection.RefreshAll();
 
             foreach (var s in StationRegistry.All)
             {

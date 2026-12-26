@@ -18,6 +18,91 @@ MonoBehaviour:
     customMaxMinutes: 60
     clockStartHour: 0
     clockShowSeconds: 0
+  difficulty:
+    defaultLevel: 1
+    presets:
+    - level: 0
+      label: RECRUE
+      description: Peu d'avions, beaucoup de temps, presque pas de missiles. Pour
+        apprendre.
+      values:
+        spawnIntervalMin: 22
+        spawnIntervalMax: 40
+        friendlyRatio: 0.55
+        timeToReachBase: 100
+        sidePassChance: 0.35
+        enemyMissileChance: 0.1
+        enemyMissileFlightTime: 40
+        maxSimultaneousEnemies: 2
+        wrongCodeCooldown: 3
+        trueOrderRatio: 0.6
+    - level: 1
+      label: NORMAL
+      description: "Le rythme pr\xE9vu : il faut bien se parler, sans panique."
+      values:
+        spawnIntervalMin: 16
+        spawnIntervalMax: 32
+        friendlyRatio: 0.5
+        timeToReachBase: 80
+        sidePassChance: 0.35
+        enemyMissileChance: 0.2
+        enemyMissileFlightTime: 32
+        maxSimultaneousEnemies: 3
+        wrongCodeCooldown: 5
+        trueOrderRatio: 0.5
+    - level: 2
+      label: DIFFICILE
+      description: Plus d'ennemis, plus rapides, plus de missiles et de faux ordres.
+      values:
+        spawnIntervalMin: 12
+        spawnIntervalMax: 26
+        friendlyRatio: 0.45
+        timeToReachBase: 65
+        sidePassChance: 0.3
+        enemyMissileChance: 0.3
+        enemyMissileFlightTime: 26
+        maxSimultaneousEnemies: 4
+        wrongCodeCooldown: 7
+        trueOrderRatio: 0.45
+    - level: 3
+      label: EXPERT
+      description: "Ciel satur\xE9, missiles fr\xE9quents, aucune erreur tol\xE9r\xE9e."
+      values:
+        spawnIntervalMin: 9
+        spawnIntervalMax: 20
+        friendlyRatio: 0.4
+        timeToReachBase: 50
+        sidePassChance: 0.25
+        enemyMissileChance: 0.4
+        enemyMissileFlightTime: 20
+        maxSimultaneousEnemies: 5
+        wrongCodeCooldown: 10
+        trueOrderRatio: 0.4
+    customLabel: PERSO
+    customDescription: "L'h\xF4te r\xE8gle chaque valeur lui-m\xEAme."
+    customStartsFrom: 1
+    customMin:
+      spawnIntervalMin: 4
+      spawnIntervalMax: 6
+      friendlyRatio: 0
+      timeToReachBase: 25
+      sidePassChance: 0
+      enemyMissileChance: 0
+      enemyMissileFlightTime: 10
+      maxSimultaneousEnemies: 1
+      wrongCodeCooldown: 0
+      trueOrderRatio: 0
+    customMax:
+      spawnIntervalMin: 60
+      spawnIntervalMax: 90
+      friendlyRatio: 0.9
+      timeToReachBase: 150
+      sidePassChance: 0.8
+      enemyMissileChance: 1
+      enemyMissileFlightTime: 60
+      maxSimultaneousEnemies: 8
+      wrongCodeCooldown: 20
+      trueOrderRatio: 1
   network:
     defaultPort: 7777
     allowedPlayerCounts: 0200000004000000
@@ -127,17 +212,15 @@ MonoBehaviour:
     toggleCursor: <Keyboard>/escape
   aircraft:
     firstAircraftDelay: 8
-    spawnIntervalMin: 10
-    spawnIntervalMax: 25
-    friendlyRatio: 0.4
-    timeToReachBase: 45
     approachAngleMin: 0
     approachAngleMax: 360
-    enemyMissileChance: 0.25
+    sidePassMissMin: 0.3
+    sidePassMissMax: 0.8
     missileFireAtMin: 0.3
     missileFireAtMax: 0.6
-    enemyMissileFlightTime: 20
     radarRangeKm: 240
+    radarRings: 6
+    radarBlipSize: 7
     registryExtraCodes: 15
     registryAllowSearch: 1
     idCodeLength: 4
@@ -147,11 +230,14 @@ MonoBehaviour:
     fireLetters: ABCDEFGHJKLMNPQRSTUVWXYZ
     fireDigits: 23456789
     penaltyMode: 0
-    wrongCodeCooldown: 5
     maxConsecutiveErrors: 3
     errorLimitLockout: 20
     missileFlightTime: 4
     keyTurnedColor: {r: 0.2, g: 1, b: 0.3, a: 1}
+    shotDownClipOverride: {fileID: 0}
+    shotDownVolume: 0.8
+    shotDownDuration: 1.8
+    missileShotDownPitch: 1.35
   keys:
     keysPerBriefcase: 2
     personalKeysToOpen: 2
@@ -296,7 +382,7 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    trueOrderRatio: 0.5
+    falseOrdersWithSharedPhone: 0
     trueOrderSecondCallMin: 3
     trueOrderSecondCallMax: 15
     trueOrderLaunchDeadline: 60
@@ -401,7 +487,6 @@ MonoBehaviour:
     maxConsecutiveFalseOrders: 2
     maxConsecutiveTrueOrders: 2
     maxSameTeamCalledFirst: 2
-    maxSimultaneousEnemies: 4
     maxConsecutiveSameSide: 4
     spawnRetryDelay: 2
   display:
@@ -411,21 +496,21 @@ MonoBehaviour:
     minUiScale: 1
     toastDuration: 4
   visuals:
+    art: {fileID: 11400000, guid: 93e58bafd8441b54f86c8fc8ea3e6aea, type: 2}
     buildDecor: 1
     concreteColor: {r: 0.62, g: 0.6, b: 0.55, a: 1}
     wainscotColor: {r: 0.24, g: 0.32, b: 0.27, a: 1}
     wainscotHeight: 1.1
     floorColor: {r: 0.33, g: 0.34, b: 0.33, a: 1}
-    floorTileSize: 1
+    floorTileSize: 0.5
     ceilingColor: {r: 0.42, g: 0.42, b: 0.4, a: 1}
-    concreteNoise: 0.35
+    roomGrime: 0.6
     paintedMetalColor: {r: 0.33, g: 0.4, b: 0.34, a: 1}
     darkMetalColor: {r: 0.14, g: 0.15, b: 0.16, a: 1}
     brushedMetalColor: {r: 0.6, g: 0.6, b: 0.58, a: 1}
     redPaintColor: {r: 0.55, g: 0.08, b: 0.06, a: 1}
-    hazardYellow: {r: 0.95, g: 0.75, b: 0.05, a: 1}
-    hazardBlack: {r: 0.08, g: 0.08, b: 0.08, a: 1}
     pipeColor: {r: 0.36, g: 0.3, b: 0.24, a: 1}
+    edgeWear: 0.8
     screenGlow: 1.6
     neonColor: {r: 0.9, g: 0.95, b: 1, a: 1}
     neonGlow: 2.5
@@ -442,3 +527,150 @@ MonoBehaviour:
     contrast: 12
     fogDensity: 0.02
     fogColor: {r: 0.12, g: 0.13, b: 0.12, a: 1}
+  ui:
+    fontNames:
+    - Consolas
+    - Lucida Console
+    - Courier New
+    fontSize: 15
+    panel: {r: 0.06, g: 0.09, b: 0.07, a: 1}
+    titleBar: {r: 0.11, g: 0.17, b: 0.12, a: 1}
+    border: {r: 0.28, g: 0.5, b: 0.32, a: 1}
+    backdrop: {r: 0.01, g: 0.02, b: 0.015, a: 0.88}
+    field: {r: 0.02, g: 0.04, b: 0.03, a: 1}
+    text: {r: 0.78, g: 0.95, b: 0.8, a: 1}
+    dimText: {r: 0.45, g: 0.62, b: 0.48, a: 1}
+    accent: {r: 0.35, g: 1, b: 0.5, a: 1}
+    warning: {r: 1, g: 0.72, b: 0.18, a: 1}
+    danger: {r: 1, g: 0.32, b: 0.22, a: 1}
+    button: {r: 0.12, g: 0.2, b: 0.14, a: 1}
+    buttonHover: {r: 0.18, g: 0.3, b: 0.2, a: 1}
+    buttonActive: {r: 0.32, g: 0.58, b: 0.37, a: 1}
+    worldLabelColor: {r: 0.95, g: 0.75, b: 0.35, a: 1}
+    worldLabelSize: 0.022
+    stationLabels:
+    - type: 0
+      text: RADAR
+    - type: 1
+      text: REGISTRE
+    - type: 2
+      text: PUPITRE DE TIR
+    - type: 3
+      text: "CL\xC9 1"
+    - type: 4
+      text: "CL\xC9 2"
+    - type: 5
+      text: "T\xC9L\xC9PHONE"
+    - type: 6
+      text: FUSIBLES
+    - type: 7
+      text: MALLETTE
+    - type: 8
+      text: SERRURE A
+    - type: 9
+      text: SERRURE B
+  avatar:
+    radarUniform: {r: 0.24, g: 0.31, b: 0.4, a: 1}
+    tirUniform: {r: 0.34, g: 0.37, b: 0.22, a: 1}
+    radarPatch: {r: 0.35, g: 0.75, b: 1, a: 1}
+    tirPatch: {r: 1, g: 0.6, b: 0.15, a: 1}
+    unknownUniform: {r: 0.35, g: 0.35, b: 0.35, a: 1}
+    trousersDarkening: 0.7
+    skin: {r: 0.86, g: 0.68, b: 0.55, a: 1}
+    helmet: {r: 0.22, g: 0.26, b: 0.17, a: 1}
+    boots: {r: 0.08, g: 0.07, b: 0.06, a: 1}
+    belt: {r: 0.18, g: 0.14, b: 0.09, a: 1}
+    swingAngle: 28
+    stepsPerMeter: 1.4
+    fullSwingSpeed: 3
+    showNameTag: 1
+    nameTagColor: {r: 0.85, g: 0.95, b: 0.85, a: 1}
+    nameTagSize: 0.02
+  guide:
+    buttonLabel: GUIDE DU JEU
+    windowTitle: "MANUEL DE L'OP\xC9RATEUR"
+    pages:
+    - title: BUT
+      body: "Vous d\xE9fendez la base contre les avions ennemis pendant toute la
+        dur\xE9e de la partie.\n\n<b>Victoire</b> : l'horloge arrive au bout.\n<b>D\xE9faite</b>
+        si :\n\u2022 trop d'ennemis (avions ou missiles) frappent la base ;\n\u2022
+        trop d'avions AMIS sont abattus ;\n\u2022 un vrai ordre nucl\xE9aire n'est
+        pas ex\xE9cut\xE9 (le 1er rat\xE9 est tol\xE9r\xE9) ;\n\u2022 vous lancez
+        le nucl\xE9aire sans vrai ordre (mort imm\xE9diate).\n\nLes compteurs sont
+        cach\xE9s : seul le rapport de fin donne le d\xE9tail et la note (S \xE0
+        F)."
+    - title: "\xC9QUIPES"
+      body: "<b>2 joueurs</b> : un seul bunker avec tous les postes, un joueur Radar
+        et un joueur Tir.\n<b>4 joueurs</b> : deux bunkers scell\xE9s (2 Radar /
+        2 Tir). On ne se voit pas : on se parle au t\xE9l\xE9phone.\n\n<b>\xC9quipe
+        RADAR</b> : surveille l'\xE9cran radar, identifie chaque avion au Registre,
+        dicte les codes de tir.\n<b>\xC9quipe TIR</b> : tape le code de tir au pupitre
+        et tourne les cl\xE9s pour abattre la cible.\n\nDans le bunker, on s'entend
+        \xE0 la voix ; entre bunkers, seulement au t\xE9l\xE9phone."
+    - title: RADAR
+      body: "Clique sur un \xE9cho pour voir :\n\u2022 son <b>code d'identification</b>
+        (ex. K7M4) \u2014 \xE0 chercher au Registre ;\n\u2022 son <b>code de tir</b>
+        (1 lettre + 1 chiffre) \u2014 \xE0 dicter \xE0 l'\xE9quipe Tir ;\n\u2022
+        sa distance et le temps restant.\n\n\xC9cho vert = avion, orange = missile
+        ennemi (toujours \xE0 abattre).\nTous les avions ne foncent pas sur la base
+        : certains <b>passent sur le c\xF4t\xE9</b> et ressortent du radar. Un ennemi
+        qui passe \xE0 c\xF4t\xE9 ne frappe pas la base, mais il peut tirer un missile
+        en passant.\n\n<b>REGISTRE</b> : liste tri\xE9e de tous les codes, avec le
+        camp (AMI / ENNEMI). Il y a plus de codes que d'avions. Le radar, lui, ne
+        dit jamais le camp."
+    - title: TIR
+      body: "1. Ouvrir la <b>mallette Tir</b> une fois pour la partie : deux joueurs
+        diff\xE9rents ins\xE8rent leur cl\xE9 perso (E) \xE0 2 s d'\xE9cart.\n2.
+        Au <b>pupitre de tir</b>, taper le code de tir dict\xE9 par le Radar (ex.
+        K7).\n3. Tourner la <b>cl\xE9 1</b> puis la <b>cl\xE9 2</b> : le missile
+        part et touche la cible quelques secondes plus tard.\n\nUn code qui ne correspond
+        \xE0 aucun \xE9cho bloque le pupitre quelques secondes (plus long en difficult\xE9
+        \xE9lev\xE9e).\nAbattre un avion AMI d\xE9clenche un appel de sanction du
+        commandement."
+    - title: "ORDRES NUCL\xC9AIRES"
+      body: "Le commandement appelle parfois : \xAB Ordre de lancement nucl\xE9aire
+        \xBB.\n\n<b>4 joueurs</b> : un <b>vrai</b> ordre appelle les DEUX bunkers
+        (le 2e au plus 15 s apr\xE8s le 1er). Un <b>faux</b> ordre n'appelle qu'un
+        seul bunker. Le texte est identique : appelez l'autre bunker pour comparer
+        !\n<b>2 joueurs</b> : il n'y a qu'un t\xE9l\xE9phone, donc <b>tous les ordres
+        sont vrais</b>.\n\nPour lancer : ouvrir la mallette de l'\xE9quipe, puis
+        les 2 joueurs d'un bunker tournent les serrures A et B ensemble (1 s d'\xE9cart
+        max) = 1 vote. Les deux \xE9quipes doivent voter \xE0 30 s d'\xE9cart au
+        plus. Vous avez environ une minute apr\xE8s le 2e appel."
+    - title: "T\xC9L\xC9PHONE"
+      body: "D\xE9crocher (E sur le t\xE9l\xE9phone) appelle automatiquement l'autre
+        bunker, ou r\xE9pond si \xE7a sonne.\nSeul celui qui tient le combin\xE9
+        entend et parle. Raccrocher puis red\xE9crocher pour rappeler.\nUn appel
+        du commandement pendant une conversation fait un double appel : raccrochez
+        vite pour le prendre, sinon il est manqu\xE9.\nBunker commun : un seul t\xE9l\xE9phone
+        pour les deux lignes ; d\xE9crocher prend la ligne qui sonne depuis le plus
+        longtemps."
+    - title: FUSIBLES
+      body: "Quand il se passe trop ou trop peu de choses, un fusible peut sauter
+        : lumi\xE8re rouge, postes \xE9teints, t\xE9l\xE9phone hors service.\nAllez
+        au <b>bo\xEEtier \xE0 fusibles</b> (mur oppos\xE9 au radar) et r\xE9ussissez
+        le petit jeu (aiguille ou fils) pour r\xE9tablir le courant.\nPendant une
+        panne, appeler ce bunker ne donne qu'un bip discret."
+    - title: COMMANDES
+      body: "<b>ZQSD / WASD</b> : se d\xE9placer      <b>Maj</b> : courir\n<b>Souris</b>
+        : regarder      <b>E</b> : utiliser un poste\n<b>\xC9chap</b> : fermer l'\xE9cran
+        d'un poste / lib\xE9rer la souris\n<b>F11</b> : plein \xE9cran\n\n<b>Difficult\xE9</b>
+        (choisie par l'h\xF4te dans le lobby) : Recrue, Normal, Difficile, Expert,
+        ou Perso pour tout r\xE9gler."
+  music:
+    menu: {fileID: 8300000, guid: ce8a64f5f85a02d4a8ebb0de44778b0e, type: 3}
+    calm: {fileID: 8300000, guid: 6e78e268fe904ac49a3aef1d25463cbf, type: 3}
+    tension: {fileID: 8300000, guid: b3e20bf2ae98a7f4fb3d8f7eea138c50, type: 3}
+    victory: {fileID: 8300000, guid: 876eef01631c86640830ebca9a937f00, type: 3}
+    defeat: {fileID: 8300000, guid: 058cec02152db0349ae0bd2c27c77491, type: 3}
+    defaultVolume: 0.7
+    menuLevel: 1
+    calmLevel: 0.9
+    tensionLevel: 0.9
+    endLevel: 1
+    phoneDucking: 0.25
+    tensionLastSeconds: 90
+    tensionAfterImpact: 25
+    fadeTime: 3
+    duckTime: 0.4
+    toggleMusic: <Keyboard>/f10

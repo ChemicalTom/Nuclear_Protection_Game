@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using NuclearProtection.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace NuclearProtection.Network
 {
@@ -9,16 +11,20 @@ namespace NuclearProtection.Network
     ///   -np-join 192.168.1.20   rejoindre cette IP
     ///   -np-host 7               héberger une partie de 7 minutes
     ///   -np-port 7777  -np-name Bob  -np-team Tir
+    ///   -np-start 2              avec -np-host : lancer dès que 2 joueurs sont prêts
     /// Sans argument, ne fait rien (menu normal).
     /// </summary>
     public class CommandLineAutoConnect : MonoBehaviour
     {
         private string _wantedTeam;
 
-        private void Start()
+        private IEnumerator Start()
         {
             var cm = ConnectionManager.Instance;
-            if (cm == null || cm.Config == null) return;
+            if (cm == null || cm.Config == null) yield break;
+
+            // Attendre le menu : une session créée dans la scène Boot serait détruite au chargement du menu.
+            while (SceneManager.GetActiveScene().name != cm.Config.network.menuSceneName) yield return null;
 
             string name = Arg("-np-name") ?? cm.Config.network.defaultPlayerName;
             ushort port = ushort.TryParse(Arg("-np-port"), out var p) ? p : cm.Config.network.defaultPort;
@@ -26,6 +32,12 @@ namespace NuclearProtection.Network
 
             if (Arg("-np-join") is { } ip) cm.Join(name, ip, port);
             else if (int.TryParse(Arg("-np-host"), out var minutes)) cm.Host(name, port, minutes, null);
+            else yield break;
+
+            if (Arg("-np-host") == null || !int.TryParse(Arg("-np-start"), out var count)) yield break;
+            while (MatchSession.Instance == null || MatchSession.Instance.Players.Count < count
+                   || MatchSession.Instance.StartBlocker() != null) yield return new WaitForSeconds(0.5f);
+            MatchSession.Instance.ServerStartGame();
         }
 
         // Demande l'équipe voulue dès que la session est disponible.

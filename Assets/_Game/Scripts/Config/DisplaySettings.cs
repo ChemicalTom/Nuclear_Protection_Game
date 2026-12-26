@@ -7,6 +7,9 @@ namespace NuclearProtection.Config
     [Serializable]
     public class DisplaySettings
     {
+        [Tooltip("Images par seconde au maximum (0 = sans limite). Évite de pousser la carte graphique à fond.")]
+        [Min(0)] public int maxFps = 60;
+
         [Tooltip("Touche pour basculer plein écran / fenêtre (chemin Input System).")]
         public string toggleFullscreen = "<Keyboard>/f11";
 

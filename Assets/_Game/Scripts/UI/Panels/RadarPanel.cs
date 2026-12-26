@@ -24,6 +24,8 @@ namespace NuclearProtection.UI.Panels
 
         private int _selectedId = -1;
 
+        private readonly PanelScroll _panelScroll = new();
+
         public void OnOpen(Station station) => _selectedId = -1;
 
         public void OnClose() { }
@@ -61,7 +63,7 @@ namespace NuclearProtection.UI.Panels
 
         private void DrawInfo(Rect area, AircraftManager mgr, double now)
         {
-            GUILayout.BeginArea(area);
+            _panelScroll.Begin(area);
             GUILayout.Label($"Échos : {mgr.Contacts.Count}");
             GUILayout.Space(8);
 
@@ -75,7 +77,7 @@ namespace NuclearProtection.UI.Panels
                 GUILayout.Label(c.PassesBy ? $"Passe à côté, sort du radar dans : {c.EtaAt(now):0} s" : $"Impact base dans : {c.EtaAt(now):0} s");
             }
             else GUILayout.Label("Clique sur un écho pour l'identifier.");
-            GUILayout.EndArea();
+            _panelScroll.End();
         }
 
         private static GUIStyle Rich() => new(GUI.skin.label) { richText = true, fontSize = 18 };

@@ -23,7 +23,7 @@ Un joueur **héberge** (serveur + joueur), les autres **rejoignent** par IP. Por
 - **Multiplayer Play Mode** (installé) : `Window > Multiplayer > Multiplayer Play Mode`, activer un « Player 2 ».
   Un joueur héberge, l'autre rejoint `127.0.0.1`.
 - Ou lancer un build plusieurs fois. Arguments de test utiles :
-  `-np-host 7` (héberge 7 min), `-np-join 127.0.0.1`, `-np-name Bob`, `-np-team Tir`, `-np-port 7777`.
+  `-np-host 7` (héberge 7 min), `-np-join 127.0.0.1`, `-np-name Bob`, `-np-team Tir`, `-np-port 7777`, `-np-start 2` (l'hôte lance dès que 2 joueurs sont prêts).
 - Le bouton Play de l'éditeur démarre toujours depuis la scène `Boot`
   (désactivable : menu `Nuclear Protection > Play depuis Boot`).
 

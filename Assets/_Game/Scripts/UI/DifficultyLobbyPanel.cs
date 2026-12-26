@@ -15,6 +15,8 @@ namespace NuclearProtection.UI
         private static readonly DifficultyLevel[] Levels =
             { DifficultyLevel.Recrue, DifficultyLevel.Normal, DifficultyLevel.Difficile, DifficultyLevel.Expert, DifficultyLevel.Perso };
 
+        private static readonly PanelScroll Scroll = new();
+
         private static DifficultySettings S => ConnectionManager.Instance.Config.difficulty;
 
         /// <summary>Hauteur du panneau selon ce qui est affiché.</summary>
@@ -25,7 +27,7 @@ namespace NuclearProtection.UI
         {
             var level = session.Difficulty.Value;
             var inner = UiTheme.Panel(r, $"DIFFICULTÉ : {S.LabelFor(level)}");
-            GUILayout.BeginArea(inner);
+            Scroll.Begin(inner);
 
             if (isHost)
             {
@@ -36,10 +38,10 @@ namespace NuclearProtection.UI
             }
             GUILayout.Label(S.DescriptionFor(level), UiTheme.Small);
 
-            _colWidth = (inner.width - Gap) / 2f - 8f;
+            _colWidth = (Scroll.Width - Gap) / 2f - 8f;
             if (isHost && level == DifficultyLevel.Perso) DrawSliders(session);
             else GUILayout.Label(Summary(session.CurrentDifficulty), UiTheme.Small);
-            GUILayout.EndArea();
+            Scroll.End();
         }
 
         // Résumé lisible des valeurs (pour tout le monde).

@@ -20,6 +20,8 @@ namespace NuclearProtection.UI.Panels
         private string _input = "";
         private bool _focusPending;
 
+        private readonly PanelScroll _panelScroll = new();
+
         public void OnOpen(Station station)
         {
             _input = "";
@@ -35,7 +37,7 @@ namespace NuclearProtection.UI.Panels
             var big = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 18 };
             double now = NetworkManager.Singleton.ServerTime.Time;
 
-            GUILayout.BeginArea(area);
+            _panelScroll.Begin(area);
 
             float locked = (float)(fire.LockedUntil.Value - now);
             if (locked > 0f)
@@ -49,7 +51,7 @@ namespace NuclearProtection.UI.Panels
 
             GUILayout.Space(12);
             GUILayout.Label(fire.Status.Value.ToString(), new GUIStyle(GUI.skin.label) { fontSize = 16, wordWrap = true });
-            GUILayout.EndArea();
+            _panelScroll.End();
         }
 
         private void DrawCodeInput(FireControl fire)

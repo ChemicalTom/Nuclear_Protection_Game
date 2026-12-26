@@ -18,6 +18,7 @@ namespace NuclearProtection.UI
 
         private List<string> _ips;
         private Vector2 _scroll;
+        private readonly PanelScroll _infoScroll = new(), _radarScroll = new(), _tirScroll = new();
         private float _contentHeight; // hauteur du lobby mesurée à la frame précédente
 
         private void OnGUI()
@@ -54,23 +55,23 @@ namespace NuclearProtection.UI
             y += 52;
 
             // Paramètres de la partie (et adresses à communiquer, côté hôte).
-            float infoHeight = nm.IsHost ? 122f : 84f;
+            float infoHeight = nm.IsHost ? 148f : 84f;
             var info = UiTheme.Panel(new Rect(x, y, Width, infoHeight));
-            GUILayout.BeginArea(info);
+            _infoScroll.Begin(info);
             GUILayout.Label($"{UiTheme.Dim("DURÉE")} {UiTheme.Ok(session.DurationMinutes.Value + " min")}      {UiTheme.Dim("SEED")} {UiTheme.Ok(session.Seed.Value.ToString())}");
             var players = session.Snapshot();
             GUILayout.Label($"{UiTheme.Dim("BUNKER")} {UiTheme.Ok(LayoutText(TeamRules.LayoutFor(players.Count, ConnectionManager.Instance.Config.network)))}");
             if (nm.IsHost) DrawHostAddresses();
-            GUILayout.EndArea();
+            _infoScroll.End();
             y += infoHeight + 10;
 
             float diffHeight = DifficultyLobbyPanel.Height(nm.IsHost, session.Difficulty.Value);
             DifficultyLobbyPanel.Draw(new Rect(x, y, Width, diffHeight), session, nm.IsHost);
             y += diffHeight + 10;
 
-            float colWidth = (Width - Gap) / 2f, colHeight = Mathf.Clamp(size.y - y - 110f, 120f, 260f);
-            DrawTeam(new Rect(x, y, colWidth, colHeight), TeamId.Radar, players, nm.LocalClientId, session);
-            DrawTeam(new Rect(x + colWidth + Gap, y, colWidth, colHeight), TeamId.Tir, players, nm.LocalClientId, session);
+            float colWidth = (Width - Gap) / 2f, colHeight = Mathf.Clamp(size.y - y - 110f, 160f, 260f);
+            DrawTeam(new Rect(x, y, colWidth, colHeight), TeamId.Radar, players, nm.LocalClientId, session, _radarScroll);
+            DrawTeam(new Rect(x + colWidth + Gap, y, colWidth, colHeight), TeamId.Tir, players, nm.LocalClientId, session, _tirScroll);
             y += colHeight + 10;
 
             if (nm.IsHost)
@@ -104,27 +105,28 @@ namespace NuclearProtection.UI
             GUILayout.Label(UiTheme.Warn(string.Join("    ", _ips)));
         }
 
-        private static void DrawTeam(Rect r, TeamId team, List<LobbyPlayer> players, ulong localId, MatchSession session)
+        private static void DrawTeam(Rect r, TeamId team, List<LobbyPlayer> players, ulong localId, MatchSession session, PanelScroll scroll)
         {
             var net = ConnectionManager.Instance.Config.network;
             var inner = UiTheme.Panel(r, $"ÉQUIPE {team.ToString().ToUpperInvariant()}   {TeamRules.Count(players, team)}/{TeamRules.MaxPerTeam(net)}");
-            GUILayout.BeginArea(inner);
-            GUILayout.Label(team == TeamId.Radar ? "Surveille le ciel, identifie les contacts." : "Abat les ennemis, tient les clés de lancement.", UiTheme.Small);
 
-            bool localInTeam = false;
+            // Bouton fixe en bas du panneau : toujours visible, même si la liste défile.
+            bool localInTeam = players.Exists(p => p.ClientId == localId && p.Team == team);
+            if (net.playersCanChooseTeam && !localInTeam && TeamRules.HasRoom(players, team, net))
+            {
+                if (GUI.Button(new Rect(inner.x, inner.yMax - 32f, inner.width, 32f), $"Rejoindre {team}")) session.RequestTeamRpc(team);
+                inner.height -= 36f;
+            }
+
+            scroll.Begin(inner);
+            GUILayout.Label(team == TeamId.Radar ? "Surveille le ciel, identifie les contacts." : "Abat les ennemis, tient les clés de lancement.", UiTheme.Small);
             foreach (var p in players)
             {
                 if (p.Team != team) continue;
                 bool me = p.ClientId == localId;
-                localInTeam |= me;
                 GUILayout.Label(me ? UiTheme.Ok($"■ {p.Name}  (toi)") : $"■ {p.Name}");
             }
-
-            GUILayout.FlexibleSpace();
-            if (net.playersCanChooseTeam && !localInTeam && TeamRules.HasRoom(players, team, net)
-                && GUILayout.Button($"Rejoindre {team}", GUILayout.Height(32)))
-                session.RequestTeamRpc(team);
-            GUILayout.EndArea();
+            scroll.End();
         }
     }
 }

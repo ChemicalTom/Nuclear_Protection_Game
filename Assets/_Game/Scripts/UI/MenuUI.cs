@@ -1,3 +1,4 @@
+using NuclearProtection.Music;
 using NuclearProtection.Network;
 using Unity.Netcode;
 using UnityEngine;
@@ -22,6 +23,8 @@ namespace NuclearProtection.UI
             _guide.Page = page;
             _guide.IsOpen = true;
         }
+
+        private readonly PanelScroll _hostScroll = new(), _joinScroll = new();
 
         private ConnectionManager Cm => ConnectionManager.Instance;
 
@@ -58,10 +61,21 @@ namespace NuclearProtection.UI
 
             float bottom = y + colHeight + 8;
             if (GUI.Button(new Rect(x, bottom, 190, 30), Cm.Config.guide.buttonLabel)) OpenGuide();
+            DrawMusicVolume(new Rect(x + 206, bottom, total - 412, 30));
             if (!string.IsNullOrEmpty(Cm.LastError))
-                GUI.Label(new Rect(x + 200, bottom, total - 400, 40), UiTheme.Bad(Cm.LastError), UiTheme.Center);
+                GUI.Label(new Rect(x, bottom + 32, total, 22), UiTheme.Bad(Cm.LastError), UiTheme.Center);
             if (GUI.Button(new Rect(x + total - 190, bottom, 190, 30), DisplayControl.IsFullscreen ? "Fenêtré (F11)" : "Plein écran (F11)"))
                 DisplayControl.ToggleFullscreen();
+        }
+
+        private static void DrawMusicVolume(Rect r)
+        {
+            string state = MusicPlayer.Muted ? "coupée" : $"{Mathf.RoundToInt(MusicPlayer.Volume * 100f)} %";
+            GUI.Label(new Rect(r.x, r.y - 4, r.width, 20), UiTheme.Dim($"MUSIQUE : {state} (F10)"), UiTheme.Center);
+            float volume = GUI.HorizontalSlider(new Rect(r.x, r.y + 18, r.width, 12), MusicPlayer.Volume, 0f, 1f);
+            if (Mathf.Approximately(volume, MusicPlayer.Volume)) return;
+            MusicPlayer.Volume = volume;
+            MusicPlayer.Muted = false; // bouger le curseur remet la musique
         }
 
         private void DrawIdentity(Rect r)
@@ -77,7 +91,12 @@ namespace NuclearProtection.UI
         private void DrawHostSection(Rect r)
         {
             var inner = UiTheme.Panel(r, "» HÉBERGER");
-            GUILayout.BeginArea(inner);
+            // Bouton fixe en bas du panneau : toujours visible, même si les réglages défilent.
+            if (GUI.Button(new Rect(inner.x, inner.yMax - 38f, inner.width, 38f), "CRÉER LA PARTIE") && TryParsePort(out var port))
+                Cm.Host(_name, port, SelectedMinutes(), int.TryParse(_seed, out var s) ? s : null);
+            inner.height -= 42f;
+
+            _hostScroll.Begin(inner);
             GUILayout.Label(UiTheme.Dim("DURÉE DE LA PARTIE"));
             var presets = Cm.Config.duration.presetMinutes;
             var labels = new string[presets.Length + 1];
@@ -94,24 +113,21 @@ namespace NuclearProtection.UI
 
             GUILayout.Label(UiTheme.Dim("SEED (vide = aléatoire)"));
             _seed = GUILayout.TextField(_seed, 11);
-
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("CRÉER LA PARTIE", GUILayout.Height(38)) && TryParsePort(out var port))
-                Cm.Host(_name, port, SelectedMinutes(), int.TryParse(_seed, out var s) ? s : null);
-            GUILayout.EndArea();
+            _hostScroll.End();
         }
 
         private void DrawJoinSection(Rect r)
         {
             var inner = UiTheme.Panel(r, "» REJOINDRE");
-            GUILayout.BeginArea(inner);
+            if (GUI.Button(new Rect(inner.x, inner.yMax - 38f, inner.width, 38f), "SE CONNECTER") && TryParsePort(out var port))
+                Cm.Join(_name, _ip, port);
+            inner.height -= 42f;
+
+            _joinScroll.Begin(inner);
             GUILayout.Label(UiTheme.Dim("IP DE L'HÔTE"));
             _ip = GUILayout.TextField(_ip, 15);
             GUILayout.Label("L'hôte voit ses adresses dans le lobby.", UiTheme.Small);
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("SE CONNECTER", GUILayout.Height(38)) && TryParsePort(out var port))
-                Cm.Join(_name, _ip, port);
-            GUILayout.EndArea();
+            _joinScroll.End();
         }
 
         private int SelectedMinutes()

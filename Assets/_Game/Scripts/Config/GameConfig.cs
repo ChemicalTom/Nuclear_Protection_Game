@@ -28,6 +28,7 @@ namespace NuclearProtection.Config
         public UiSettings ui = new();
         public AvatarSettings avatar = new();
         public GuideSettings guide = new();
+        public MusicSettings music = new();
 
         // Appelé par Unity à chaque modification dans l'Inspector.
         private void OnValidate() => Sanitize();

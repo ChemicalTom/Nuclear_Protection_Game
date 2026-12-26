@@ -48,6 +48,7 @@ namespace NuclearProtection.UI
         private void Start()
         {
             if (S == null) return;
+            Application.targetFrameRate = S.maxFps > 0 ? S.maxFps : -1;
             _toggle = new InputAction("ToggleFullscreen", binding: S.toggleFullscreen);
             _toggle.Enable();
         }

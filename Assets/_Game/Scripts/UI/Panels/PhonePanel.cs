@@ -30,6 +30,8 @@ namespace NuclearProtection.UI.Panels
             };
         }
 
+        private readonly PanelScroll _panelScroll = new();
+
         public void OnOpen(Station station) => _station = station;
 
         public void OnClose()
@@ -58,11 +60,11 @@ namespace NuclearProtection.UI.Panels
             var line = phones.Line(team);
             var big = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 18, wordWrap = true };
 
-            GUILayout.BeginArea(area);
+            _panelScroll.Begin(area);
             if (!line.IsOffHook) GUILayout.Label("Décrochage…", big);
             else if (!IsMine(line)) GUILayout.Label("Un coéquipier tient déjà le combiné.", big);
             else DrawHolderView(phones, team, line, big);
-            GUILayout.EndArea();
+            _panelScroll.End();
         }
 
         private void DrawHolderView(PhoneSystem phones, TeamId team, PhoneLine line, GUIStyle big)

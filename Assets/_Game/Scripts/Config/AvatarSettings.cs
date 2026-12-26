@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NuclearProtection.Config
 {
-    /// <summary>Apparence des personnages (soldats en formes simples) et animation de marche.</summary>
+    /// <summary>Apparence des personnages (modèle Soldier) et animation de marche.</summary>
     [Serializable]
     public class AvatarSettings
     {
