@@ -1,3 +1,5 @@
+![Nuclear Protection](docs/images/banner.png)
+
 # Nuclear Protection — jouer en réseau
 
 Un joueur **héberge** (serveur + joueur), les autres **rejoignent** avec un **code** (en ligne)
