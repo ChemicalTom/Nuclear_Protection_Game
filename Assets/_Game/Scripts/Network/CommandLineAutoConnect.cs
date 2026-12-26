@@ -8,8 +8,9 @@ namespace NuclearProtection.Network
 {
     /// <summary>
     /// Outil de test : démarre automatiquement selon les arguments de lancement.
-    ///   -np-join 192.168.1.20   rejoindre cette IP
+    ///   -np-join 192.168.1.20   rejoindre cette IP (ou un code en ligne)
     ///   -np-host 7               héberger une partie de 7 minutes
+    ///   -np-online 1             avec -np-host : partie en ligne (code écrit dans le log)
     ///   -np-port 7777  -np-name Bob  -np-team Tir
     ///   -np-start 2              avec -np-host : lancer dès que 2 joueurs sont prêts
     /// Sans argument, ne fait rien (menu normal).
@@ -31,7 +32,11 @@ namespace NuclearProtection.Network
             _wantedTeam = Arg("-np-team");
 
             if (Arg("-np-join") is { } ip) cm.Join(name, ip, port);
-            else if (int.TryParse(Arg("-np-host"), out var minutes)) cm.Host(name, port, minutes, null);
+            else if (int.TryParse(Arg("-np-host"), out var minutes))
+            {
+                if (Arg("-np-online") != null) cm.HostOnline(name, minutes, null);
+                else cm.Host(name, port, minutes, null);
+            }
             else yield break;
 
             if (Arg("-np-host") == null || !int.TryParse(Arg("-np-start"), out var count)) yield break;

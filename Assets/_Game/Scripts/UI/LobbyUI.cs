@@ -61,7 +61,8 @@ namespace NuclearProtection.UI
             GUILayout.Label($"{UiTheme.Dim("DURÉE")} {UiTheme.Ok(session.DurationMinutes.Value + " min")}      {UiTheme.Dim("SEED")} {UiTheme.Ok(session.Seed.Value.ToString())}");
             var players = session.Snapshot();
             GUILayout.Label($"{UiTheme.Dim("BUNKER")} {UiTheme.Ok(LayoutText(TeamRules.LayoutFor(players.Count, ConnectionManager.Instance.Config.network)))}");
-            if (nm.IsHost) DrawHostAddresses();
+            if (nm.IsHost && ConnectionManager.Instance.JoinCode is { } code) DrawJoinCode(code);
+            else if (nm.IsHost) DrawHostAddresses();
             _infoScroll.End();
             y += infoHeight + 10;
 
@@ -93,6 +94,15 @@ namespace NuclearProtection.UI
         private static string LayoutText(BunkerLayout layout) => layout == BunkerLayout.UnBunkerCommun
             ? "un seul bunker pour tout le monde, avec tous les postes"
             : "deux bunkers scellés, une équipe dans chacun";
+
+        private static void DrawJoinCode(string code)
+        {
+            GUILayout.Label(UiTheme.Dim("CODE À DONNER À TES AMIS"));
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(UiTheme.Warn($"<size=26>{code}</size>"), GUILayout.Width(200f), GUILayout.Height(36f));
+            if (GUILayout.Button("Copier le code", GUILayout.Width(180f), GUILayout.Height(32f))) GUIUtility.systemCopyBuffer = code;
+            GUILayout.EndHorizontal();
+        }
 
         private void DrawHostAddresses()
         {

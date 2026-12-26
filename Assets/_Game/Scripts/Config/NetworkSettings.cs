@@ -4,11 +4,14 @@ using UnityEngine;
 
 namespace NuclearProtection.Config
 {
-    /// <summary>Réglages réseau (hôte + clients par IP).</summary>
+    /// <summary>Réglages réseau (partie en ligne par code, ou réseau local par IP).</summary>
     [Serializable]
     public class NetworkSettings
     {
-        [Tooltip("Port UDP par défaut.")]
+        [Tooltip("Mode proposé par défaut à l'hôte : en ligne avec un code (sinon réseau local par IP).")]
+        public bool onlineByDefault = true;
+
+        [Tooltip("Port UDP par défaut (réseau local uniquement).")]
         public ushort defaultPort = 7777;
 
         [Tooltip("Nombre de joueurs autorisés pour lancer une partie.")]

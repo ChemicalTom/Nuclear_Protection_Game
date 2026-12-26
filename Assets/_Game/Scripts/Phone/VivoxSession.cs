@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.Services.Authentication;
+using NuclearProtection.Network;
 using Unity.Services.Core;
 using Unity.Services.Vivox;
 using UnityEngine;
@@ -92,13 +92,7 @@ namespace NuclearProtection.Phone
 
         private static async Task EnsureLoggedIn()
         {
-            if (UnityServices.State != ServicesInitializationState.Initialized)
-            {
-                // Profil distinct par instance : plusieurs joueurs sur la même machine (tests) ne se confondent pas.
-                var options = new InitializationOptions().SetProfile($"np{Guid.NewGuid():N}".Substring(0, 30));
-                await UnityServices.InitializeAsync(options);
-            }
-            if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            await OnlineServices.EnsureSignedIn();
             if (!VivoxService.Instance.IsLoggedIn)
             {
                 await VivoxService.Instance.InitializeAsync();
