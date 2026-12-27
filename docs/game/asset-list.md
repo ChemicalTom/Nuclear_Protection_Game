@@ -24,4 +24,6 @@ Fichier généré par `check_assets.py --list`, ne pas modifier à la main.
 | EmergencyLight | Décor | intégré | Blender maison, `gen_props.py` | projet | 3908 | `Art/Models/EmergencyLight.fbx` |
 | Loudspeaker | Décor | intégré | Blender maison, `gen_props.py` | projet | 4920 | `Art/Models/Loudspeaker.fbx` |
 | PosterFrame | Décor | intégré | Blender maison, `gen_props.py` | projet | 1434 | `Art/Models/PosterFrame.fbx` |
-| Soldier | Personnage | intégré | Blender maison, `gen_soldier.py` | projet | 25973 | `Art/Models/Soldier.fbx` |
+| Officer | Personnage | intégré | Base Tripo reprise dans Blender, `gen_operators.py` | à vérifier (offre gratuite Tripo) | 25791 | `Art/Models/Officer.fbx` |
+| GasMask | Personnage | intégré | Base Tripo reprise dans Blender, `gen_operators.py` | à vérifier (offre gratuite Tripo) | 25798 | `Art/Models/GasMask.fbx` |
+| Soldier | Personnage | intégré | Blender maison, `gen_soldier.py` | projet | 24983 | `Art/Models/Soldier.fbx` |

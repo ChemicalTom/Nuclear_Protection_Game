@@ -2,7 +2,7 @@
 import sys, os, math
 A = sys.argv[sys.argv.index('--') + 1:]; REPO, HERE, out, mode, W, H, spp = A[0], A[1], A[2], A[3], int(A[4]), int(A[5]), int(A[6])
 sys.path.insert(0, REPO + '/art-source/scripts'); import np_lib            # limite la charge du PC
-import bpy, bmesh
+import bpy, bmesh, np_rig
 from mathutils import Vector, Matrix, Euler
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; TEX = REPO + '/Assets/_Game/Art/Textures/'
 # --- Bouton : même code que l'icône ---
@@ -56,6 +56,15 @@ def model(f, loc, rot=0, scale=1, patch=None, ind=None, pose={}):
                     t.links.new(k, v.inputs[0]); t.links.new(v.outputs[0], b_.inputs['Emission Color']); t.links.new(v.outputs[0], b_.inputs['Base Color'])
             elif not m.get('ok'): surf(m, n); m['ok'] = 1
     return e
+def perso(f, loc, rot, equipe, pose):
+    """Personnage du jeu : squelette, atlas et couleurs d'équipe de np_rig."""
+    with bpy.data.libraries.load(f'{REPO}/art-source/blender/{f}.blend') as (a, b): b.objects = a.objects
+    rig = next(o for o in b.objects if o.type == 'ARMATURE'); ob = next(o for o in b.objects if o.type == 'MESH')
+    for o in (rig, ob): S.collection.objects.link(o)
+    rig.location = loc; rig.rotation_euler = (0, 0, math.radians(rot)); rig.hide_render = True; np_rig.poser(rig, pose)
+    if ob.parent is None: ob.parent = rig; ob.matrix_parent_inverse = Matrix()
+    m = ob.data.materials[0].copy(); ob.data.materials[0] = m
+    for k, c in zip(('Uniforme', 'Ecusson'), equipe): m.node_tree.nodes[k].inputs[7].default_value = (*(2 * np_rig.lin(c)), 1)
 def wall(name, corners, uvs):
     me = bpy.data.meshes.new('w'); me.from_pydata(corners, [], [(0, 1, 2, 3)]); l = me.uv_layers.new(name='UV0')
     for i, u in enumerate(uvs): l.data[i].uv = u
@@ -71,8 +80,9 @@ for n, a, b in (('Wainscot', 0, 1.15), ('Concrete', 1.15, Z)):
 model('BlastDoor', (0, Y - .02, 1.98 if not wide else 1.9), 0, 1.55)
 blue, redt = (.03, .22, .85), (.75, .04, .03)
 sx, sy, sr = {'cover': (.60, -2.15, 30), 'hero': (1.0, -1.5, 34), 'header': (.80, -1.75, 32)}[mode]
-model('Soldier', (-sx, sy, 0), sr, 1, blue, pose={'LeftArm': (-58, 0, 0), 'RightArm': (6, 0, 0), 'LeftLeg': (-5, 0, 0), 'RightLeg': (6, 0, 0)})
-model('Soldier', (sx, sy, 0), -sr, 1, redt, pose={'RightArm': (-58, 0, 0), 'LeftArm': (6, 0, 0), 'RightLeg': (-5, 0, 0), 'LeftLeg': (6, 0, 0)})
+bras = lambda c, o: {c + 'UpperArm': (-52, 0, 0), c + 'Forearm': (-14, 0, 0), o + 'UpperArm': (6, 0, 0), o + 'Forearm': (-14, 0, 0), c + 'Thigh': (-5, 0, 0), o + 'Thigh': (6, 0, 0)}
+perso('Officer', (-sx, sy, 0), sr, np_rig.BLEU, bras('Left', 'Right'))
+perso('Soldier', (sx, sy, 0), -sr, np_rig.OLIVE, bras('Right', 'Left'))
 model('EmergencyLight', (-2.35 if not wide else -2.7, Y, 3.1), ind=(1, .03, .01)); model('EmergencyLight', (2.35 if not wide else 2.7, Y, 3.1), ind=(1, .03, .01))
 if wide:
     model('RadarConsole', (-3.7, 1.35, 0), 22); model('FireConsole', (3.7, 1.35, 0), -22)

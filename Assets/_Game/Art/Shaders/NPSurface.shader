@@ -22,6 +22,8 @@ Shader "NP/Surface"
         _SweepSpeed ("Balayage radar (tours/s)", Float) = 0
         _Cutoff ("Seuil de découpe", Range(0,1)) = .5
         [Toggle(_ALPHATEST_ON)] _AlphaClip ("Découpe", Float) = 0
+        _PatchColor ("Écusson (personnages)", Color) = (1,1,1,1)
+        [Toggle(_NP_TEAM)] _Team ("Personnage (masque = zones d'équipe)", Float) = 0
         [Toggle(_NP_SCREEN)] _Screen ("Écran CRT", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Faces cachées", Float) = 2
     }
@@ -40,7 +42,7 @@ Shader "NP/Surface"
             HLSLPROGRAM
             #pragma vertex NPVertex
             #pragma fragment NPForward
-            #pragma shader_feature_local_fragment _NP_SCREEN
+            #pragma shader_feature_local_fragment _ _NP_SCREEN _NP_TEAM
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP

@@ -13,6 +13,7 @@ namespace NuclearProtection.Network
     ///   -np-online 1             avec -np-host : partie en ligne (code écrit dans le log)
     ///   -np-port 7777  -np-name Bob  -np-team Tir
     ///   -np-start 2              avec -np-host : lancer dès que 2 joueurs sont prêts
+    ///   -np-character 1         personnage (position dans la liste), sans changer le choix enregistré
     /// Sans argument, ne fait rien (menu normal).
     /// </summary>
     public class CommandLineAutoConnect : MonoBehaviour
@@ -30,6 +31,8 @@ namespace NuclearProtection.Network
             string name = Arg("-np-name") ?? cm.Config.network.defaultPlayerName;
             ushort port = ushort.TryParse(Arg("-np-port"), out var p) ? p : cm.Config.network.defaultPort;
             _wantedTeam = Arg("-np-team");
+
+            if (byte.TryParse(Arg("-np-character"), out var character)) CharacterPreference.Force(character);
 
             if (Arg("-np-join") is { } ip) cm.Join(name, ip, port);
             else if (int.TryParse(Arg("-np-host"), out var minutes))

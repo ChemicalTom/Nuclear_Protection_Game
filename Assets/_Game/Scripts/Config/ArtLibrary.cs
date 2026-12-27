@@ -16,6 +16,8 @@ namespace NuclearProtection.Config
             public GameObject prefab;
             [Tooltip("Masque baké dans Blender : occlusion, arêtes usées, creux sales.")]
             public Texture2D mask;
+            [Tooltip("Personnages : portraits du lobby, un par équipe.")]
+            public Texture2D portraitRadar, portraitTir;
         }
 
         public Model[] models = Array.Empty<Model>();

@@ -2,6 +2,7 @@
 #define NP_SURFACE_INCLUDED
 // Cœur du shader « NP/Surface » : textures PBR répétées en mètres (UV0 ou projection monde),
 // masque baké sur UV1 (R occlusion, G arêtes usées, B creux sales) et usure ajoutée en code.
+// _NP_TEAM : personnage, tout est peint dans son atlas ; le masque donne les zones d'équipe (R uniforme, G écusson).
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -11,7 +12,7 @@ TEXTURE2D(_OrmMap);    SAMPLER(sampler_OrmMap);
 TEXTURE2D(_MaskMap);   SAMPLER(sampler_MaskMap);
 
 CBUFFER_START(UnityPerMaterial)
-    float4 _BaseColor, _EmissionColor, _WearColor;
+    float4 _BaseColor, _EmissionColor, _WearColor, _PatchColor;
     float _Gain, _TileSize, _WorldUV, _BumpScale, _Smoothness, _Metallic, _Cutoff;
     float _WearAmount, _GrimeAmount, _RoomGrime, _RoomHeight, _SweepSpeed;
 CBUFFER_END
@@ -103,6 +104,12 @@ half4 NPForward(Varyings i, bool front : SV_IsFrontFace) : SV_Target
     s.albedo = _BaseColor.rgb * .25; s.metallic = 0; s.smoothness = .92;
     s.emission = _EmissionColor.rgb * light * scan * edge * (.97 + .03 * sin(_Time.y * 47));
     float3 nrm = N;
+#elif defined(_NP_TEAM)
+    // L'atlas est divisé par deux fois la couleur de référence : on multiplie par deux fois celle de l'équipe.
+    // Pas de bruit en position monde ici : il glisserait sur un personnage qui marche.
+    s.albedo = tex.rgb * lerp(lerp(1, 2 * _BaseColor.rgb, mask.r), 2 * _PatchColor.rgb, mask.g);
+    s.occlusion = orm.r;
+    float3 nrm = NPNormal(uv, N, T, B);
 #else
     #if defined(_ALPHATEST_ON)
         clip(tex.a - _Cutoff);

@@ -7,14 +7,15 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_Patch
+  m_Name: M_GasMask
   m_Shader: {fileID: 4800000, guid: 222b1a866fdef4640a242d515b6e3658, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _NP_TEAM
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
+  m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -24,19 +25,19 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 49b6d6456824dea49922de4c413d22d1, type: 3}
+        m_Texture: {fileID: 2800000, guid: 179e539c5dff08944992e0c956a916f0, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 53e90cb17b0a30d44bb30025810d8780, type: 3}
+        m_Texture: {fileID: 2800000, guid: 78ad41f76b8d33e4bb83e644a313473e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: f8421807ec174254db8f361a982a353a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OrmMap:
-        m_Texture: {fileID: 2800000, guid: 652b10bdafc0ad34e9055a9259742c46, type: 3}
+        m_Texture: {fileID: 2800000, guid: c76205939d7cab347b731542e007525b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -45,20 +46,22 @@ Material:
     - _BumpScale: 1
     - _Cull: 2
     - _Cutoff: 0.5
-    - _Gain: 2
-    - _GrimeAmount: 0.7
-    - _Metallic: 0
+    - _Gain: 1
+    - _GrimeAmount: 0
+    - _Metallic: 1
     - _RoomGrime: 0
     - _RoomHeight: 3
     - _Screen: 0
-    - _Smoothness: 0.7
+    - _Smoothness: 1
     - _SweepSpeed: 0
-    - _TileSize: 0.25
+    - _Team: 1
+    - _TileSize: 1
     - _WearAmount: 0
     - _WorldUV: 0
     m_Colors:
-    - _BaseColor: {r: 0.35, g: 0.36, b: 0.3, a: 1}
+    - _BaseColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _PatchColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     - _WearColor: {r: 0.5, g: 0.49, b: 0.45999992, a: 0.9}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

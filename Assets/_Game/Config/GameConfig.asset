@@ -104,6 +104,7 @@ MonoBehaviour:
       wrongCodeCooldown: 20
       trueOrderRatio: 1
   network:
+    onlineByDefault: 1
     defaultPort: 7777
     allowedPlayerCounts: 0200000004000000
     maxPlayers: 4
@@ -490,6 +491,7 @@ MonoBehaviour:
     maxConsecutiveSameSide: 4
     spawnRetryDelay: 2
   display:
+    maxFps: 60
     toggleFullscreen: <Keyboard>/f11
     referenceHeight: 720
     uiScaleAtReference: 1.5
@@ -570,22 +572,48 @@ MonoBehaviour:
     - type: 9
       text: SERRURE B
   avatar:
+    characters:
+    - model: Officer
+      label: Militaire
+      description: Officier du bunker
+      armSpread: 13
+    - model: GasMask
+      label: "Masque \xE0 gaz"
+      description: "Combinaison \xE9tanche"
+      armSpread: 13
+    - model: Soldier
+      label: Soldat
+      description: Fantassin radio
+      armSpread: 9
     radarUniform: {r: 0.24, g: 0.31, b: 0.4, a: 1}
     tirUniform: {r: 0.34, g: 0.37, b: 0.22, a: 1}
     radarPatch: {r: 0.35, g: 0.75, b: 1, a: 1}
     tirPatch: {r: 1, g: 0.6, b: 0.15, a: 1}
-    unknownUniform: {r: 0.35, g: 0.35, b: 0.35, a: 1}
-    trousersDarkening: 0.7
-    skin: {r: 0.86, g: 0.68, b: 0.55, a: 1}
-    helmet: {r: 0.22, g: 0.26, b: 0.17, a: 1}
-    boots: {r: 0.08, g: 0.07, b: 0.06, a: 1}
-    belt: {r: 0.18, g: 0.14, b: 0.09, a: 1}
-    swingAngle: 28
-    stepsPerMeter: 1.4
-    fullSwingSpeed: 3
+    animation:
+      runSpeed: 5.5
+      strideLength: {x: 0.95, y: 3.4}
+      stanceRatio: {x: 0.64, y: 0.34}
+      maxReach: {x: 0.6, y: 0.82}
+      footLift: {x: 0.09, y: 0.34}
+      footSpread: {x: 0.95, y: 0.5}
+      crouch: {x: 0.012, y: 0.06}
+      bob: {x: 0.018, y: 0.045}
+      lean: {x: 2, y: 13}
+      accelerationLean: 0.45
+      hipTwist: {x: 5, y: 10}
+      armSwing: {x: 16, y: 42}
+      elbowBend: {x: 12, y: 82}
+      turnThreshold: 48
+      turnSpeed: 240
+      maxHeadPitch: 48
+      breathRate: {x: 0.24, y: 0.62}
+      breathDepth: {x: 1.1, y: 3}
+      exertionTime: {x: 7, y: 9}
+      idleMotion: 1
     showNameTag: 1
     nameTagColor: {r: 0.85, g: 0.95, b: 0.85, a: 1}
     nameTagSize: 0.02
+    nameTagHeight: 2.05
   guide:
     buttonLabel: GUIDE DU JEU
     windowTitle: "MANUEL DE L'OP\xC9RATEUR"

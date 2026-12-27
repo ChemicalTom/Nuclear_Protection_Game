@@ -70,6 +70,12 @@ namespace NuclearProtection.UI
             DifficultyLobbyPanel.Draw(new Rect(x, y, Width, diffHeight), session, nm.IsHost);
             y += diffHeight + 10;
 
+            if (session.TryGetPlayer(nm.LocalClientId, out var me))
+            {
+                CharacterLobbyPanel.Draw(new Rect(x, y, Width, CharacterLobbyPanel.Height), session, me);
+                y += CharacterLobbyPanel.Height + 10;
+            }
+
             float colWidth = (Width - Gap) / 2f, colHeight = Mathf.Clamp(size.y - y - 110f, 160f, 260f);
             DrawTeam(new Rect(x, y, colWidth, colHeight), TeamId.Radar, players, nm.LocalClientId, session, _radarScroll);
             DrawTeam(new Rect(x + colWidth + Gap, y, colWidth, colHeight), TeamId.Tir, players, nm.LocalClientId, session, _tirScroll);
@@ -134,7 +140,8 @@ namespace NuclearProtection.UI
             {
                 if (p.Team != team) continue;
                 bool me = p.ClientId == localId;
-                GUILayout.Label(me ? UiTheme.Ok($"■ {p.Name}  (toi)") : $"■ {p.Name}");
+                string look = UiTheme.Dim(CharacterLobbyPanel.LabelFor(p.Character));
+                GUILayout.Label($"{(me ? UiTheme.Ok($"■ {p.Name}  (toi)") : $"■ {p.Name}")}  {look}");
             }
             scroll.End();
         }

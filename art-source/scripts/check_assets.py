@@ -1,4 +1,4 @@
-"""Contrôle les FBX réellement livrés au jeu (pas les sources) : nom, groupes, triangles, échelle, UV, matériaux, masque.
+"""Contrôle les FBX réellement livrés au jeu (pas les sources) : nom, groupes, triangles, échelle, UV, matériaux, masque ; squelette et poids des personnages.
 Usage : blender -b --factory-startup --python-exit-code 1 --python art-source/scripts/check_assets.py -- [--only Nom] [--list]
 Code de sortie 1 si un modèle est en défaut ou manquant. --list réécrit docs/game/asset-list.md."""
 import os, sys
@@ -9,7 +9,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 MODELS = os.path.join(ROOT, "Assets", "_Game", "Art", "Models")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ONLY = ARGS[ARGS.index("--only") + 1] if "--only" in ARGS else None
-LIMBS = {"LeftArm", "RightArm", "LeftLeg", "RightLeg"}
+BONES = {"Hips", "Spine", "Chest", "Head"} | {c + b for c in ("Left", "Right") for b in ("UpperArm", "Forearm", "Hand", "Thigh", "Shin", "Foot", "Toes")}
+# surfaces de travail des personnages : elles finissent dans leur atlas, le jeu ne les connaît pas
+ATLAS_ONLY = {"Uniform", "Trousers", "Patch", "Skin", "Helmet", "Boots", "Belt"}
 # nom : (catégorie, script, budget de triangles, groupes obligatoires en plus de Main, encombrement maximal x, y, z)
 SPEC = {
     "RadarConsole": ("Poste", "gen_consoles.py", 22000, {"Indicator"}, (1.7, .9, 1.6)),
@@ -32,29 +34,49 @@ SPEC = {
     "EmergencyLight": ("Décor", "gen_props.py", 4000, {"Indicator"}, (.35, .3, .35)),
     "Loudspeaker": ("Décor", "gen_props.py", 5000, set(), (.5, .5, .8)),
     "PosterFrame": ("Décor", "gen_props.py", 1500, set(), (1.2, .1, 1.0)),
-    "Soldier": ("Personnage", "gen_soldier.py", 26000, LIMBS, (.9, .6, 1.9)),
+    "Officer": ("Personnage", "gen_operators.py", 26000, set(), (1.0, .65, 1.95)),
+    "GasMask": ("Personnage", "gen_operators.py", 26000, set(), (1.0, .65, 1.95)),
+    "Soldier": ("Personnage", "gen_soldier.py", 26000, set(), (1.0, .65, 1.95)),
 }
+ORIGIN = {"gen_operators.py": "Base Tripo reprise dans Blender"}    # par défaut : « Blender maison »
+LICENCE = {"gen_operators.py": "à vérifier (offre gratuite Tripo)"}
 
 
 def known_materials():
     """Noms de surfaces reconnus par le jeu : la liste MATS de np_lib, seule référence."""
     sys.path.insert(0, HERE); import np_lib
-    return {"M_" + n for n in np_lib.MATS}
+    return {"M_" + n for n in np_lib.MATS if n not in ATLAS_ONLY}
+
+
+def check_skin(obs):
+    """Personnage : squelette complet et poids propres (4 os au plus par sommet, somme à 1)."""
+    bad = []; rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    if len(rigs) != 1: return [f"{len(rigs)} squelettes, 1 attendu"]
+    if {b.name for b in rigs[0].data.bones} != BONES: bad.append(f"os en écart : {sorted({b.name for b in rigs[0].data.bones} ^ BONES)}")
+    for o in obs:
+        w = [[g.weight for g in v.groups if g.weight > 1e-4] for v in o.data.vertices]
+        if any(len(x) > 4 for x in w): bad.append(f"{o.name} : plus de 4 os par sommet")
+        n = sum(abs(sum(x) - 1) > .01 for x in w)
+        if n: bad.append(f"{o.name} : {n} sommets aux poids faux")
+        if {g.name for g in o.vertex_groups} - BONES: bad.append(f"{o.name} : groupes de poids inconnus")
+    return bad
 
 
 def check(name, mats):
-    cat, script, budget, groups, size = SPEC[name]; bad = []; fbx = os.path.join(MODELS, name + ".fbx"); mask = os.path.join(MODELS, f"T_{name}_Mask.png")
+    cat, script, budget, groups, size = SPEC[name]; bad = []; fbx = os.path.join(MODELS, name + ".fbx"); char = cat == "Personnage"
     if not os.path.exists(fbx): return 0, ["FBX absent"]
-    if not os.path.exists(mask): bad.append("masque absent")
-    else:
+    for mask in [os.path.join(MODELS, f"T_{name}_{e}") for e in (("Color.jpg", "Normal.jpg", "ORM.jpg", "Team.png") if char else ("Mask.png",))]:
+        if not os.path.exists(mask): bad.append(os.path.basename(mask) + " absent"); continue
         im = bpy.data.images.load(mask); w, h = im.size
-        if w != h or w & (w - 1): bad.append(f"masque {w}x{h}")
+        if w != h or w & (w - 1): bad.append(f"{os.path.basename(mask)} {w}x{h}")
         px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px)
-        if px.reshape(-1, 4)[:, :3].std(0).min() < .005: bad.append("masque uniforme (bake raté)")
+        if px.reshape(-1, 4)[:, :2 if char else 3].std(0).min() < .005: bad.append(os.path.basename(mask) + " uniforme (cuisson ratée)")
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
     bpy.ops.import_scene.fbx(filepath=fbx, use_custom_normals=True); bpy.context.view_layer.update()
     obs = [o for o in bpy.context.scene.objects if o.type == "MESH"]; have = {o.name.split(".")[0] for o in obs}; tris = 0; pts = []
-    if have != groups | {"Main"}: bad.append(f"groupes {sorted(have)}, attendu {sorted(groups | {'Main'})}")
+    want = {"Body"} if char else groups | {"Main"}
+    if have != want: bad.append(f"groupes {sorted(have)}, attendu {sorted(want)}")
+    if char: mats = {"M_" + name}; bad += check_skin(obs)
     for o in obs:
         me = o.data; me.calc_loop_triangles(); tris += len(me.loop_triangles); s = o.matrix_world.to_scale()
         if any(abs(x - 1) > .001 for x in s): bad.append(f"{o.name} : échelle {tuple(round(x, 3) for x in s)}")
@@ -88,7 +110,7 @@ def main():
     if "--list" in ARGS and not ONLY:
         with open(os.path.join(ROOT, "docs", "game", "asset-list.md"), "w", encoding="utf8", newline="\n") as f:
             f.write("# Liste des modèles\n\nFichier généré par `check_assets.py --list`, ne pas modifier à la main.\n\n| Nom | Catégorie | Statut | Source | Licence | Triangles | Fichier |\n|---|---|---|---|---|---|---|\n")
-            for n, t in rows: f.write(f"| {n} | {SPEC[n][0]} | {'intégré' if t else 'à faire'} | Blender maison, `{SPEC[n][1]}` | projet | {t} | `Art/Models/{n}.fbx` |\n")
+            for n, t in rows: f.write(f"| {n} | {SPEC[n][0]} | {'intégré' if t else 'à faire'} | {ORIGIN.get(SPEC[n][1], 'Blender maison')}, `{SPEC[n][1]}` | {LICENCE.get(SPEC[n][1], 'projet')} | {t} | `Art/Models/{n}.fbx` |\n")
     if fail: sys.exit(1)
 
 

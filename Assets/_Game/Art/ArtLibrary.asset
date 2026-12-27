@@ -16,66 +16,118 @@ MonoBehaviour:
   - name: BlastDoor
     prefab: {fileID: 919132149155446097, guid: 1443183134b6272459df55545d684173, type: 3}
     mask: {fileID: 2800000, guid: 90edbc1acc2921247a5e388503173118, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: BriefcaseTable
     prefab: {fileID: 919132149155446097, guid: 73e20286e0058214fa068d2495b06aee, type: 3}
     mask: {fileID: 2800000, guid: 730645443aad33a48b1ec0c824495fa4, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: CableTray
     prefab: {fileID: 919132149155446097, guid: d0e5271855c1ae14e9531d55566f800d, type: 3}
     mask: {fileID: 2800000, guid: 26b5999d68b4ee84090ad960dac4cbb9, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: ClockHousing
     prefab: {fileID: 919132149155446097, guid: ac54ba1e49f60664b9dc62465d47967f, type: 3}
     mask: {fileID: 2800000, guid: 53c31b5548ba42c45ba9c48a27aaef1b, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: EmergencyLight
     prefab: {fileID: 919132149155446097, guid: 100ab683eec969b42a95887d86c141cb, type: 3}
     mask: {fileID: 2800000, guid: c7ba0343b81734449b7a7ad6e6e71c7e, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: Extinguisher
     prefab: {fileID: 919132149155446097, guid: 58eeb6dc787bd8f43a2b6b287dd89ee5, type: 3}
     mask: {fileID: 2800000, guid: 7108ec4b9623dae42b5f49432f80ec89, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: FireConsole
     prefab: {fileID: 919132149155446097, guid: cd3f1a78a30ca95468ebdc516e877441, type: 3}
     mask: {fileID: 2800000, guid: a69920ffa023cfc499e4c7ad5414545d, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: FuseBox
     prefab: {fileID: 919132149155446097, guid: 12f84572b75b8564e91cd7e03d99af4b, type: 3}
     mask: {fileID: 2800000, guid: 2ac02d685b6e4da42a33e825e154f874, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
+  - name: GasMask
+    prefab: {fileID: 919132149155446097, guid: ee581715aeb90494aaec706817ff2fda, type: 3}
+    mask: {fileID: 0}
+    portraitRadar: {fileID: 2800000, guid: c68f075f554ca164bb844b0ed7ec4c42, type: 3}
+    portraitTir: {fileID: 2800000, guid: 7875fdde54589d14fb78c99725fe46ef, type: 3}
   - name: JunctionBox
     prefab: {fileID: 919132149155446097, guid: 9bbed6206750a8145a3a41014f5b5d29, type: 3}
     mask: {fileID: 2800000, guid: 6dc288ddf279fa14a94812a1cd32eb90, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: KeyPost
     prefab: {fileID: 919132149155446097, guid: d1a79613124d226469eb68f79a6a3f24, type: 3}
     mask: {fileID: 2800000, guid: feb45b2277d5de74880b794e0b4525c6, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: Loudspeaker
     prefab: {fileID: 919132149155446097, guid: 74029c4fc0d192d4cad36cc52fc44059, type: 3}
     mask: {fileID: 2800000, guid: 305f9393bfff6994cb7fcab3b8be33c8, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: NeonFixture
     prefab: {fileID: 919132149155446097, guid: 602d738622f4ba44ca0be3ceffa66e24, type: 3}
     mask: {fileID: 2800000, guid: e3b4cec8ca080f1488ff402516750289, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: NuclearLock
     prefab: {fileID: 919132149155446097, guid: 722fe3ab28c5e8845805b069c48aaae0, type: 3}
     mask: {fileID: 2800000, guid: 93bbd643c7647084381abeb7c6fb57ff, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
+  - name: Officer
+    prefab: {fileID: 919132149155446097, guid: bcda8ac1461ce2e448000c61d168cbc0, type: 3}
+    mask: {fileID: 0}
+    portraitRadar: {fileID: 2800000, guid: d095b98bd2b3e9d4697006aa3942d31d, type: 3}
+    portraitTir: {fileID: 2800000, guid: 0acc82ede209b644194c37f1a75b3abb, type: 3}
   - name: PhoneStand
     prefab: {fileID: 919132149155446097, guid: 0ead2ea112d2eba4dbdf358fde9b1aed, type: 3}
     mask: {fileID: 2800000, guid: 7d8d670d34066264fbc849849480f087, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: PipeRun
     prefab: {fileID: 919132149155446097, guid: 21297e1d6a2480643af73a267df514d8, type: 3}
     mask: {fileID: 2800000, guid: a2498eddc405838469358622bf3f6dd7, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: PosterFrame
     prefab: {fileID: 919132149155446097, guid: 46ca9283de6ca41468c47cc7514fb92b, type: 3}
     mask: {fileID: 2800000, guid: 73a5c98d789748c4cb83d23586257477, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: RadarConsole
     prefab: {fileID: 919132149155446097, guid: 0831a6ca192d49d47a351cf3ea475c8f, type: 3}
     mask: {fileID: 2800000, guid: 184415ab0f5a18e48b6d30ab79df15d4, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: RegistryCabinet
     prefab: {fileID: 919132149155446097, guid: eb704520724c8a747a125b015f700972, type: 3}
     mask: {fileID: 2800000, guid: 9543e9502fc4c844b966fdbc0e796746, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: Soldier
     prefab: {fileID: 919132149155446097, guid: 61919141c372ebb4d9f9341194f86baf, type: 3}
-    mask: {fileID: 2800000, guid: b618c9a8228fa6f41bc5dfa47978f0ea, type: 3}
+    mask: {fileID: 0}
+    portraitRadar: {fileID: 2800000, guid: 8e575c1881d9bca4da97b6ab42f27953, type: 3}
+    portraitTir: {fileID: 2800000, guid: eb223d8d60cc12b40a391ed710be5aef, type: 3}
   - name: VentGrille
     prefab: {fileID: 919132149155446097, guid: a101be3f18f3dd540bc995f040da6951, type: 3}
     mask: {fileID: 2800000, guid: a7b8e580a6a6a764788145e36a6c590a, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   - name: WallSign
     prefab: {fileID: 919132149155446097, guid: b832a2e808432e74e9e4d9bf9e93fc8b, type: 3}
     mask: {fileID: 2800000, guid: f5e802b468df5a449a710a6417c1442d, type: 3}
+    portraitRadar: {fileID: 0}
+    portraitTir: {fileID: 0}
   materials:
   - {fileID: 2100000, guid: 8ffea28379e9cc046bcabb9e184d04f9, type: 2}
   - {fileID: 2100000, guid: aada100239566bc48b924d527e47f6f2, type: 2}
@@ -100,10 +152,3 @@ MonoBehaviour:
   - {fileID: 2100000, guid: e9550f415fca4b54495bc890e833a604, type: 2}
   - {fileID: 2100000, guid: 9ffefc3622f577c48a8391c0f8b654ad, type: 2}
   - {fileID: 2100000, guid: 20def372780f9d044bc4b096aac1d52b, type: 2}
-  - {fileID: 2100000, guid: 9639a1b09c9b38349bf2de88f3196992, type: 2}
-  - {fileID: 2100000, guid: 79c7833ae0b33d74499c5db08bc10681, type: 2}
-  - {fileID: 2100000, guid: 5ef52a67b426f7b4aa0a235c7074c7e2, type: 2}
-  - {fileID: 2100000, guid: 289ec853e822be64a8eee1e14e8ab793, type: 2}
-  - {fileID: 2100000, guid: 9964b4efececab44d84ef731d0c064c4, type: 2}
-  - {fileID: 2100000, guid: ecbb48817aa69d7448c45cd5878af145, type: 2}
-  - {fileID: 2100000, guid: 90a2af15493c94441b5e734fc21374d3, type: 2}

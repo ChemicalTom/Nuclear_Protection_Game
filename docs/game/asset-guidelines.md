@@ -7,7 +7,7 @@ Matériel militaire réaliste des années 1960 (bunker de défense aérienne fra
 - Tout est généré par script Blender 5.2 : `art-source/scripts/gen_*.py`, avec la boîte à outils `np_lib.py`. On ne retouche jamais un export à la main : on modifie le script puis on régénère.
 - 1 unité = 1 m, échelle et rotation appliquées, origine au sol au centre (posé), sur le mur (décor mural), au plafond (néon) ou au coin mur/plafond (tuyaux, câbles).
 - Dans Blender l'avant est -Y. Dans Unity l'avant d'un poste est -Z ; `ModelKit.Spawn` s'occupe du reste.
-- Un groupe = un maillage enfant. `Main` partout ; `Indicator` = pièce lumineuse d'état, un seul matériau ; `Wheel`, `Tube`, `Conduit`, bras et jambes = pièces mobiles ou commandées par le code.
+- Un groupe = un maillage enfant. `Main` partout ; `Indicator` = pièce lumineuse d'état, un seul matériau ; `Wheel`, `Tube`, `Conduit` = pièces mobiles ou commandées par le code.
 - Deux jeux d'UV : UV0 en mètres (surfaces répétées) ou dans l'atlas (décalcomanies, écrans) ; UV1 sans chevauchement pour le masque.
 - Budgets de triangles et encombrements : table `SPEC` de `check_assets.py`, seule référence.
 
@@ -17,8 +17,15 @@ Matériel militaire réaliste des années 1960 (bunker de défense aérienne fra
 - `T_<Surface>_BaseColor`, `_Normal` (OpenGL, Y+), `_ORM` (R occlusion, G rugosité, B métal).
 - `T_<Modèle>_Mask` 1024 px : R occlusion, G arêtes usées, B creux sales. Textes et cadrans : atlas `T_Decals.png` (`gen_decals.py`).
 
+## Personnages
+- Trois modèles au choix dans le lobby : `Officer` (Militaire), `GasMask` (Masque à gaz), `Soldier` (Soldat). La liste, les noms affichés et les couleurs d'équipe sont dans `AvatarSettings`.
+- Un seul maillage `Body` et un squelette de 18 os, le même pour tous (`np_rig.py`). Un seul matériau `M_<Nom>` avec atlas : `T_<Nom>_Color`, `_Normal`, `_ORM`, `_Team` (R uniforme, G écusson : zones colorées par l'équipe dans le shader).
+- Aucun clip d'animation : `CharacterRig.cs` calcule la marche, la course, le repos et le poste ; réglages dans `CharacterAnimationSettings`. Contrôle visuel : menu **Nuclear Protection > Art > Pellicule d'animation** (images dans `Temp/Captures/rig`).
+- Portraits du lobby : `portraits.py`. À relancer après chaque changement de modèle.
+- `gen_operators.py -- --reprise` et `gen_soldier.py -- --reprise` refont seulement les couleurs, sans nouvelle cuisson.
+
 ## Export FBX validé (cube étalon, `gen_calibration.py`)
-`axis_forward=-Z`, `axis_up=Y`, `bake_space_transform`, `FBX_SCALE_ALL`, sans animation. Import Unity réglé par `ArtPipeline.cs` (postprocesseur) : rien à cocher à la main.
+`axis_forward=-Z`, `axis_up=Y`, `bake_space_transform`, `FBX_SCALE_ALL`, sans animation (personnages : squelette gardé, `bake_space_transform` désactivé). Import Unity réglé par `ArtPipeline.cs` (postprocesseur) : rien à cocher à la main.
 
 ## Charge de la machine
 Un rendu à pleine charge a déjà éteint le PC en plein travail (fichiers perdus). `np_lib.py` bride donc chaque Blender lancé en arrière-plan : processeur seulement, 2 fils, priorité basse, 2 Blender à la fois au maximum (les autres attendent, message `NP_WAIT`), et masque calculé en 4 passes de 25 % avec une pause entre chaque. Ne pas contourner ces limites.

@@ -9,8 +9,7 @@ namespace NuclearProtection.Rooms.Visuals
     public enum Mat
     {
         Concrete, Wainscot, Floor, Ceiling, PaintedMetal, DarkMetal, BrushedMetal, RedPaint, Hazard, Pipe, Rubber, Bakelite, Paper, Leather, Glass,
-        Neon, LampRed, LampAmber, LampGreen, Decal, Indicator, ScreenRadar, ScreenFire,
-        Uniform, Trousers, Patch, Skin, Helmet, Boots, Belt
+        Neon, LampRed, LampAmber, LampGreen, Decal, Indicator, ScreenRadar, ScreenFire
     }
 
     /// <summary>

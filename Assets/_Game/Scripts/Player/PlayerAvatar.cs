@@ -1,153 +1,94 @@
-using System.Collections.Generic;
 using NuclearProtection.Config;
 using NuclearProtection.Core;
 using NuclearProtection.Network;
 using NuclearProtection.Rooms;
 using NuclearProtection.Rooms.Visuals;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace NuclearProtection.Player
 {
     /// <summary>
-    /// Personnage visible (modèle Soldier, sans collision) qui remplace la capsule.
-    /// Uniforme aux couleurs de l'équipe, bras et jambes qui se balancent selon la vitesse.
-    /// Pour soi-même : seulement l'ombre (vue à la première personne).
+    /// Personnage visible qui remplace la capsule : modèle choisi dans le lobby, couleurs de l'équipe, nom.
+    /// Les mouvements sont calculés par CharacterRig. Pour soi-même : seulement l'ombre (vue à la première personne).
     /// </summary>
     public class PlayerAvatar : MonoBehaviour
     {
-        private AvatarSettings _s;
-        private ulong _ownerId;
-        private bool _isOwner, _teamApplied;
-        private Material _uniform, _trousers, _patch;
-        private readonly List<Material> _owned = new();
-        private Transform _leftArm, _rightArm, _leftLeg, _rightLeg;
-        private TextMesh _nameTag;
-        private Vector3 _lastPos;
-        private float _phase, _swing;
+        private static readonly int UniformColor = Shader.PropertyToID("_BaseColor"), PatchColor = Shader.PropertyToID("_PatchColor");
 
-        /// <summary>Construit le personnage sous le joueur et cache la capsule.</summary>
-        public static void Attach(GameObject player, Renderer capsule, ulong ownerId, bool isOwner, AvatarSettings s)
+        private AvatarSettings _s;
+        private PlayerMotor _motor;
+        private Material _material;
+        private CharacterRig _rig;
+        private TextMesh _nameTag;
+        private int _character = -1;
+        private TeamId _team;
+
+        /// <summary>Ajoute le personnage au joueur et cache la capsule.</summary>
+        public static void Attach(PlayerMotor motor, Renderer capsule, AvatarSettings s)
         {
             MaterialKit.Init(ConnectionManager.Instance.Config);
-            var avatar = player.AddComponent<PlayerAvatar>();
+            var avatar = motor.gameObject.AddComponent<PlayerAvatar>();
             avatar._s = s;
-            avatar._ownerId = ownerId;
-            avatar._isOwner = isOwner;
-            avatar.Build();
+            avatar._motor = motor;
             capsule.enabled = false;
-        }
-
-        private void Build()
-        {
-            var root = new GameObject("Personnage").transform;
-            root.SetParent(transform, false);
-
-            // Le modèle regarde vers -Z (comme les postes) : demi-tour pour regarder devant le joueur.
-            var model = ModelKit.Spawn("Soldier", root, Vector3.zero, 180f);
-            _uniform = Own(model, Mat.Uniform, _s.unknownUniform);
-            _trousers = Own(model, Mat.Trousers, _s.unknownUniform * _s.trousersDarkening);
-            _patch = Own(model, Mat.Patch, _s.unknownUniform);
-            Own(model, Mat.Skin, _s.skin);
-            Own(model, Mat.Helmet, _s.helmet);
-            Own(model, Mat.Boots, _s.boots);
-            Own(model, Mat.Belt, _s.belt);
-
-            // Membres articulés à l'épaule et à la hanche.
-            _leftArm = ModelKit.Part(model, "LeftArm");
-            _rightArm = ModelKit.Part(model, "RightArm");
-            _leftLeg = ModelKit.Part(model, "LeftLeg");
-            _rightLeg = ModelKit.Part(model, "RightLeg");
-
-            // Soi-même : on ne voit que son ombre.
-            if (_isOwner)
-                foreach (var r in root.GetComponentsInChildren<Renderer>())
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-
-            if (_s.showNameTag && !_isOwner)
-            {
-                _nameTag = TextLabel.Create(root, "Nom", "", _s.nameTagSize);
-                _nameTag.color = _s.nameTagColor;
-                _nameTag.transform.localPosition = new Vector3(0, 2.05f, 0);
-                _nameTag.gameObject.AddComponent<LabelBillboard>();
-            }
-            _lastPos = transform.position;
-        }
-
-        // Donne à ce personnage sa propre copie d'une matière, partagée par toutes ses pièces.
-        private Material Own(Transform model, Mat kind, Color color)
-        {
-            Material own = null;
-            foreach (var r in model.GetComponentsInChildren<Renderer>())
-            {
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    if (MaterialKit.Parse(mats[i].name) != kind) continue;
-                    if (own == null) _owned.Add(own = new Material(mats[i]));
-                    mats[i] = own;
-                }
-                r.sharedMaterials = mats;
-            }
-            SetColor(own, color);
-            return own;
-        }
-
-        private static void SetColor(Material m, Color c)
-        {
-            if (m == null) return;
-            c.a = 1f;
-            m.color = c;
+            avatar.Refresh();
         }
 
         private void OnDestroy()
         {
-            foreach (var m in _owned) Destroy(m);
+            if (_material != null) Destroy(_material);
         }
 
-        private void Update()
+        // Après les déplacements et l'interpolation réseau de cette image.
+        private void LateUpdate()
         {
-            if (!_teamApplied) TryApplyTeam();
-            Animate();
+            Refresh();
+            _rig?.Animate(_motor.LookPitch, _motor.IsBusy, Time.deltaTime);
         }
 
-        // L'équipe arrive par le réseau (liste des joueurs) : on colore l'uniforme dès qu'elle est connue.
-        private void TryApplyTeam()
+        // Personnage et équipe arrivent par le réseau (liste des joueurs).
+        private void Refresh()
         {
             var session = MatchSession.Instance;
-            if (session == null) return;
-            foreach (var p in session.Players)
-            {
-                if (p.ClientId != _ownerId) continue;
-                bool radar = p.Team == TeamId.Radar;
-                var uniform = radar ? _s.radarUniform : _s.tirUniform;
-                SetColor(_uniform, uniform);
-                SetColor(_trousers, uniform * _s.trousersDarkening);
-                SetColor(_patch, radar ? _s.radarPatch : _s.tirPatch);
-                if (_nameTag != null) _nameTag.text = p.Name.ToString();
-                _teamApplied = true;
-                return;
-            }
+            if (session == null || !session.TryGetPlayer(_motor.OwnerClientId, out var p)) return;
+            if (p.Character == _character && p.Team == _team) return;
+            if (p.Character != _character) Build(p);
+            _team = p.Team;
+            if (_material == null) return;
+            bool radar = p.Team == TeamId.Radar;
+            _material.SetColor(UniformColor, radar ? _s.radarUniform : _s.tirUniform);
+            _material.SetColor(PatchColor, radar ? _s.radarPatch : _s.tirPatch);
         }
 
-        // Balancement d'après le déplacement réel (marche aussi pour les joueurs distants).
-        private void Animate()
+        private void Build(LobbyPlayer p)
         {
-            Vector3 delta = transform.position - _lastPos;
-            _lastPos = transform.position;
-            delta.y = 0f;
-            float dt = Mathf.Max(Time.deltaTime, 0.0001f);
-            float speed = delta.magnitude / dt;
+            _character = p.Character;
+            _rig?.Destroy();
+            _rig = null;
 
-            _phase += delta.magnitude * _s.stepsPerMeter * Mathf.PI;
-            float target = Mathf.Clamp01(speed / _s.fullSwingSpeed);
-            _swing = Mathf.MoveTowards(_swing, target, dt * 4f); // retour en douceur à l'arrêt
-            float a = Mathf.Sin(_phase) * _s.swingAngle * _swing;
+            var choice = _s.characters[Mathf.Min(p.Character, _s.characters.Length - 1)];
+            var entry = MaterialKit.Library != null ? MaterialKit.Library.FindModel(choice.model) : null;
+            if (entry == null || entry.prefab == null)
+            {
+                Debug.LogError($"Personnage {choice.model} absent du catalogue Art.");
+                return;
+            }
 
-            if (_leftLeg == null || _rightLeg == null || _leftArm == null || _rightArm == null) return;
-            _leftLeg.localRotation = Quaternion.Euler(a, 0, 0);
-            _rightLeg.localRotation = Quaternion.Euler(-a, 0, 0);
-            _leftArm.localRotation = Quaternion.Euler(-a * 0.8f, 0, 0);
-            _rightArm.localRotation = Quaternion.Euler(a * 0.8f, 0, 0);
+            _rig = new CharacterRig(entry.prefab, transform, choice.armSpread, _s.animation);
+            if (_material != null) Destroy(_material);
+            _material = new Material(_rig.Renderer.sharedMaterial);
+            _rig.Renderer.sharedMaterial = _material;
+            if (_motor.IsOwner) _rig.Renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            else if (_s.showNameTag && _nameTag == null) AddNameTag(p.Name.ToString());
+        }
+
+        private void AddNameTag(string playerName)
+        {
+            _nameTag = TextLabel.Create(transform, "Nom", playerName, _s.nameTagSize);
+            _nameTag.color = _s.nameTagColor;
+            _nameTag.transform.localPosition = new Vector3(0, _s.nameTagHeight, 0);
+            _nameTag.gameObject.AddComponent<LabelBillboard>();
         }
     }
 }

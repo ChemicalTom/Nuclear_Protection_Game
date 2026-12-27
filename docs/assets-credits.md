@@ -19,6 +19,8 @@ Textures de surfaces : [ambientCG](https://ambientcg.com), licence **CC0 1.0** (
 
 Pour régénérer : télécharger chaque archive `<Source>_2K-JPG.zip` (sols, murs, plafond) ou `_1K-JPG.zip`, la nommer `a.zip` dans un dossier `<Source>_2K` ou `<Source>_1K`, puis `python -I art-source/scripts/gen_surfaces.py <dossier> Assets/_Game/Art/Textures`.
 
-Modèles, décalcomanies et écrans : faits pour ce projet par script, aucune source externe.
+Modèles, décalcomanies et écrans : faits pour ce projet par script, aucune source externe, sauf les deux personnages ci-dessous.
+
+Personnages `Officer` et `GasMask` : forme de base produite avec Tripo (offre gratuite) à partir de vues dessinées pour ce projet, puis reprise dans Blender par `art-source/scripts/gen_operators.py`. **À vérifier avant toute vente** : les conditions de l'offre gratuite de Tripo pour un usage commercial. Le personnage `Soldier` est entièrement fait par script.
 
 Musique (`Assets/_Game/Audio/Mus_*.ogg`) : composée et synthétisée pour ce projet par `art-source/audio/compose_music.py`, sans échantillon ni source externe.

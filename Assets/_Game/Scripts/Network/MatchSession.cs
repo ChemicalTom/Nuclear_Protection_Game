@@ -131,7 +131,36 @@ namespace NuclearProtection.Network
             Players[i] = p;
         }
 
+        /// <summary>Un joueur choisit son personnage (apparence seulement : accepté à tout moment).</summary>
+        [Rpc(SendTo.Server)]
+        public void RequestCharacterRpc(byte character, RpcParams rpc = default)
+        {
+            int i = IndexOf(rpc.Receive.SenderClientId);
+            if (i < 0 || character >= Config.avatar.characters.Length || Players[i].Character == character) return;
+            var p = Players[i];
+            p.Character = character;
+            Players[i] = p;
+        }
+
+        // Dès qu'on figure dans la liste, on annonce le personnage retenu de la dernière partie.
+        private bool _characterSent;
+
+        private void Update()
+        {
+            if (_characterSent || !IsSpawned || IndexOf(NetworkManager.LocalClientId) < 0) return;
+            _characterSent = true;
+            RequestCharacterRpc(CharacterPreference.Current);
+        }
+
         // ---------- Utilitaires ----------
+
+        /// <summary>Cherche un joueur de la partie ; faux s'il n'y est pas (encore).</summary>
+        public bool TryGetPlayer(ulong clientId, out LobbyPlayer player)
+        {
+            int i = IndexOf(clientId);
+            player = i >= 0 ? Players[i] : default;
+            return i >= 0;
+        }
 
         public List<LobbyPlayer> Snapshot()
         {

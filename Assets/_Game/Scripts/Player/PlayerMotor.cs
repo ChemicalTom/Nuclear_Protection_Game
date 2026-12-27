@@ -21,6 +21,16 @@ namespace NuclearProtection.Player
         public PlayerControls Controls { get; private set; }
         public Transform Head => head;
 
+        /// <summary>Hauteur du regard en degrés (positif vers le bas), pour la tête du personnage.</summary>
+        public float LookPitch => IsOwner ? _pitch : _sharedPitch.Value;
+
+        /// <summary>Le joueur utilise un poste (écran ouvert).</summary>
+        public bool IsBusy => _busy.Value;
+
+        // Écrits par le propriétaire : servent à animer son personnage chez les autres.
+        private readonly NetworkVariable<sbyte> _sharedPitch = new(writePerm: NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> _busy = new(writePerm: NetworkVariableWritePermission.Owner);
+
         private PlayerControlSettings _s;
         private CharacterController _cc;
         private Camera _cam;
@@ -32,7 +42,7 @@ namespace NuclearProtection.Player
             _s = ConnectionManager.Instance.Config.player;
             _cc = GetComponent<CharacterController>();
             head.localPosition = new Vector3(0f, _s.eyeHeight, 0f);
-            PlayerAvatar.Attach(gameObject, body, OwnerClientId, IsOwner, ConnectionManager.Instance.Config.avatar);
+            PlayerAvatar.Attach(this, body, ConnectionManager.Instance.Config.avatar);
             if (!IsOwner) return;
 
             Controls = new PlayerControls(_s);
@@ -61,6 +71,8 @@ namespace NuclearProtection.Player
         private void Update()
         {
             if (!IsOwner || Controls == null) return;
+            _sharedPitch.Value = (sbyte)Mathf.RoundToInt(_pitch); // envoyé seulement s'il change
+            _busy.Value = StationPanelHost.IsOpen;
             if (Outcome.MatchOutcome.IsOver) return; // partie finie : on ne bouge plus, l'écran de fin a le curseur
 
             // Écran de poste ouvert : on ne bouge pas, Échap le ferme.
